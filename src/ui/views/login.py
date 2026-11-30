@@ -79,6 +79,12 @@ def render_login_screen(logo_path: Path) -> None:
                 st.rerun()
             else:
                 st.error("Usuário ou senha inválidos.")
+        # --- BOTÃO DE RESET NA TELA INICIAL ---
+        st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
+        if st.button("Resetar senha padrão (admin)", use_container_width=True):
+            target = username.strip() if username.strip() else DEFAULT_USERNAME
+            senha_padrao = reset_default_password(target)
+            st.info(f"Senha do usuário '{target}' restaurada para: `{senha_padrao}`")
 
 
 def render_change_password_page() -> None:

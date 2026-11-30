@@ -12,7 +12,7 @@ from datetime import datetime
 from src.database import get_connection
 
 DEFAULT_USERNAME = os.getenv("DEFAULT_ADMIN_USER", "admin")
-DEFAULT_PASSWORD = os.getenv("DEFAULT_ADMIN_PASSWORD", "Saip@2026!")
+DEFAULT_PASSWORD = os.getenv("DEFAULT_ADMIN_PASSWORD", "TroqueEstaSenha123!")
 
 
 def _hash_password(password: str, salt: str | None = None) -> str:
@@ -115,3 +115,24 @@ def change_password(username: str, current_password: str, new_password: str) -> 
         )
         conn.commit()
     return True
+
+def reset_default_password(username: str = DEFAULT_USERNAME) -> str:
+    """
+    Reseta a senha do usuário especificado de volta para a senha padrão
+    e exige a troca no próximo acesso (must_change_password = 1).
+    """
+    ensure_default_user(username)
+    new_hash = _hash_password(DEFAULT_PASSWORD)
+
+    with get_connection() as conn:
+        conn.execute(
+            """
+            UPDATE users
+            SET password_hash = ?, must_change_password = 1
+            WHERE username = ?
+            """,
+            (new_hash, username),
+        )
+        conn.commit()
+
+    return DEFAULT_PASSWORD
